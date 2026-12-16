@@ -95,5 +95,20 @@
       {"name": "Moneycontrol", "code": "mc", "url": "https://www.moneycontrol.com/india/stockpricequote/{}", "icon": "Images/finance/moneycontrol.png"},
       {"name": "NSE India", "code": "nse", "url": "https://www.nseindia.com/get-quotes/equity?symbol={}", "icon": "Images/finance/nse.png"}
     ]
+  },
+  "translate": {
+    "name": "Translate",
+    "icon": "Images/translate/translate.png",
+    "websites": [
+      {"name": "百度翻译", "code": "bdtr", "url": "https://fanyi.baidu.com/#auto/auto/{}", "icon": "Images/translate/baidu.png"},
+      {"name": "有道翻译", "code": "ydtr", "url": "https://fanyi.youdao.com/#/TextTranslate?i={}", "icon": "Images/translate/youdao.png"},
+      {"name": "搜狗翻译", "code": "sgtr", "url": "https://fanyi.sogou.com/?keyword={}", "icon": "Images/translate/sogou.png"},
+      {"name": "沉浸式翻译", "code": "immtr", "url": "https://immersivetranslate.com/zh-Hans/translate/?source=auto&target=zh-CN&text={}", "icon": "Images/translate/immersive.png"},
+      {"name": "Google Translate (to English)", "code": "gten", "url": "https://translate.google.com/?sl=auto&tl=en&op=translate&text={}", "icon": "Images/translate/google.png"},
+      {"name": "Bing Translator (to English)", "code": "bingen", "url": "https://www.bing.com/translator?to=en&text={}", "icon": "Images/translate/bing.png"},
+      {"name": "DeepL Translator", "code": "deepl", "url": "https://www.deepl.com/translator#en/zh/{}", "icon": "Images/translate/deepl.png"},
+      {"name": "金山词霸", "code": "iciba", "url": "https://www.iciba.com/word?w={}", "icon": "Images/translate/iciba.png"},
+      {"name": "Linguee", "code": "linguee", "url": "https://www.linguee.com/english-chinese/search?query={}", "icon": "Images/translate/linguee.png"}
+    ]
   }
 }
