@@ -6,10 +6,13 @@ import webbrowser
 import subprocess
 import os
 from pathlib import Path
-from flowlauncher import FlowLauncher
+from flowlauncher import FlowLauncher, FlowLauncherAPI
 
 plugindir = Path(__file__).parent.resolve()
 config_file = plugindir / "engines.json"
+
+PLUGIN_ID = "cb95613a-626f-4153-9c21-b1f7ea3bcf37"
+
 
 class TabOpener(FlowLauncher):
     def __init__(self):
@@ -51,6 +54,35 @@ class TabOpener(FlowLauncher):
             # If formatting fails, return the template as is
             return url_template
 
+
+    def get_action_keyword(self):
+        """Return the action keyword Flow Launcher currently uses for this plugin."""
+        settings_path = plugindir.parent.parent / "Settings" / "Settings.json"
+        try:
+            with open(settings_path, "r", encoding="utf-8") as f:
+                settings = json.load(f)
+            plugin_settings = settings.get("PluginSettings", {}).get("Plugins", {})
+            keywords = plugin_settings.get(PLUGIN_ID, {}).get("ActionKeywords") or []
+            if keywords and isinstance(keywords[0], str) and keywords[0].strip():
+                return keywords[0].strip()
+        except Exception:
+            pass
+        try:
+            with open(plugindir / "plugin.json", "r", encoding="utf-8") as f:
+                keyword = json.load(f).get("ActionKeyword", "ln")
+            if isinstance(keyword, str) and keyword.strip():
+                return keyword.strip()
+        except Exception:
+            pass
+        return "ln"
+
+    def fill_query(self, token):
+        """Put '<keyword> <token> ' into the query box and keep Flow Launcher open."""
+        keyword = self.get_action_keyword()
+        token = (token or "").strip()
+        filled = f"{keyword} {token} " if token else f"{keyword} "
+        FlowLauncherAPI.change_query(filled, True)
+
     def query(self, query):
         q = query.strip()
         results = []
@@ -90,14 +122,14 @@ class TabOpener(FlowLauncher):
                         site_preview += f', +{len(site_names)-3} more'
                     title = f"{group_name} ({count} sites)"
                     subtitle = site_preview
-                    urls = [self.safe_format_url(w.get('url', ''), '') for w in group.get('websites', [])]
                     results.append({
                         "Title": title,
                         "SubTitle": subtitle,
                         "IcoPath": icon if icon else default_icon,
                         "JsonRPCAction": {
-                            "method": "open_tabs",
-                            "parameters": [urls]
+                            "method": "fill_query",
+                            "parameters": [code],
+                            "DontHideAfterAction": True
                         }
                     })
             # Also show website name/code matches if any
@@ -108,15 +140,16 @@ class TabOpener(FlowLauncher):
                     codeword = w.get('code', '')
                     title = name
                     icon = w.get('icon', group.get('icon', default_icon))
-                    url = self.safe_format_url(w.get('url', ''), '')
+                    fill_token = codeword or name
                     subtitle = f"Direct search on {name} ({codeword})" if codeword else f"Direct search on {name}"
                     matched_sites.append({
                         "Title": title,
                         "SubTitle": subtitle,
                         "IcoPath": icon if icon else default_icon,
                         "JsonRPCAction": {
-                            "method": "open_tab",
-                            "parameters": [url]
+                            "method": "fill_query",
+                            "parameters": [fill_token],
+                            "DontHideAfterAction": True
                         }
                     })
             # Remove duplicates (by Title)
